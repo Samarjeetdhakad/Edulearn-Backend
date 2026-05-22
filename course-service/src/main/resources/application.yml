@@ -1,0 +1,131 @@
+#server:
+#  port: 8082
+#
+#spring:
+#  application:
+#    name: course-service
+#
+#  datasource:
+#    url: jdbc:mysql://127.0.0.1:3306/edulearn_course?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+#    username: root
+#    password: root@
+#    driver-class-name: com.mysql.cj.jdbc.Driver
+#
+#  data:
+#    redis:
+#      host: 127.0.0.1
+#      port: 6379
+#      timeout: 2000ms
+#
+#  cache:
+#    type: none
+#
+#
+#  jpa:
+#    hibernate:
+#      ddl-auto: update
+#    show-sql: false
+#    properties:
+#      hibernate:
+#        dialect: org.hibernate.dialect.MySQLDialect
+#        format_sql: true
+#
+#eureka:
+#  client:
+#    service-url:
+#      defaultZone: http://admin:edulearn123@eureka:8761/eureka/
+#    fetch-registry: true
+#    register-with-eureka: true
+#  instance:
+#    hostname: 127.0.0.1
+#    prefer-ip-address: true
+#    instance-id: 127.0.0.1:course-service:8082
+#    lease-renewal-interval-in-seconds: 10
+#    lease-expiration-duration-in-seconds: 30
+#
+#management:
+#  endpoints:
+#    web:
+#      exposure:
+#        include: health, info
+#  endpoint:
+#    health:
+#      show-details: always
+#
+#logging:
+#  level:
+#    com.edulearn.course: DEBUG
+#
+## Swagger / OpenAPI
+#springdoc:
+#  api-docs:
+#    path: /v3/api-docs
+#  swagger-ui:
+#    path: /swagger-ui.html
+#
+#server:
+#  forward-headers-strategy: framework
+
+server:
+  port: 8082
+  forward-headers-strategy: framework
+
+spring:
+  application:
+    name: course-service
+
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/edulearn_course?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: root
+    password: root@
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+      timeout: 2000ms
+
+  cache:
+    type: none
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: true
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://admin:edulearn123@eureka:8761/eureka/
+    fetch-registry: true
+    register-with-eureka: true
+  instance:
+    hostname: 127.0.0.1
+    prefer-ip-address: true
+    instance-id: 127.0.0.1:course-service:8082
+    lease-renewal-interval-in-seconds: 10
+    lease-expiration-duration-in-seconds: 30
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    com.edulearn.course: DEBUG
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html

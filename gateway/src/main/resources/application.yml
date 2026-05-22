@@ -1,0 +1,311 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gateway
+
+  cloud:
+    gateway:
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
+      httpclient:
+        connect-timeout: 5000
+        response-timeout: 30s
+      discovery:
+        locator:
+          enabled: true # Enabled discovery locator
+
+      routes:
+        # --- SWAGGER DOCUMENTATION ROUTES ---
+        - id: auth-service-docs
+          uri: http://auth-service:8081
+          predicates:
+            - Path=/api/v1/auth/v3/api-docs/**
+          filters:
+            - RewritePath=/api/v1/auth/(?<segment>.*), /${segment}
+
+        - id: course-service-docs
+          uri: http://course-service:8082
+          predicates:
+            - Path=/api/v1/courses/v3/api-docs/**
+          filters:
+            - RewritePath=/api/v1/courses/(?<segment>.*), /${segment}
+
+        - id: lesson-service-docs
+          uri: http://lesson-service:8083
+          predicates:
+            - Path=/api/v1/lessons/v3/api-docs/**
+          filters:
+            - RewritePath=/api/v1/lessons/(?<segment>.*), /${segment}
+
+        - id: enrollment-service-docs
+          uri: http://enrollment-service:8084
+          predicates:
+            - Path=/api/v1/enrollments/v3/api-docs/**
+          filters:
+            - RewritePath=/api/v1/enrollments/(?<segment>.*), /${segment}
+
+        - id: assessment-service-docs
+          uri: http://assessment-service:8085
+          predicates:
+            - Path=/api/v1/quizzes/v3/api-docs/**
+          filters:
+            - RewritePath=/api/v1/quizzes/(?<segment>.*), /${segment}
+
+        - id: payment-service-docs
+          uri: http://payment-service:8086
+          predicates:
+            - Path=/api/v1/payments/v3/api-docs/**
+          filters:
+            - RewritePath=/api/v1/payments/(?<segment>.*), /${segment}
+
+        - id: progress-service-docs
+          uri: http://progress-service:8087
+          predicates:
+            - Path=/api/v1/progress/v3/api-docs/**
+          filters:
+            - RewritePath=/api/v1/progress/(?<segment>.*), /${segment}
+
+        - id: discussion-service-docs
+          uri: http://discussion-service:8088
+          predicates:
+            - Path=/api/v1/threads/v3/api-docs/**
+          filters:
+            - RewritePath=/api/v1/threads/(?<segment>.*), /${segment}
+
+        - id: notification-service-docs
+          uri: http://notification-service:8089
+          predicates:
+            - Path=/api/v1/notifications/v3/api-docs/**
+          filters:
+            - RewritePath=/api/v1/notifications/(?<segment>.*), /${segment}
+
+        # --- MAIN SERVICE ROUTES ---
+        # AUTH SERVICE
+        - id: auth-service
+          uri: http://auth-service:8081
+          predicates:
+            - Path=/api/v1/auth/**
+          filters: []
+
+        # OAUTH2 LOGIN
+        - id: oauth2-login
+          uri: http://auth-service:8081
+          predicates:
+            - Path=/oauth2/**, /login/oauth2/**
+          filters: []
+
+        # COURSE SERVICE
+        - id: course-service
+          uri: http://course-service:8082
+          predicates:
+            - Path=/api/v1/courses/**
+          filters:
+            - StripPrefix=1
+            - name: CircuitBreaker
+              args:
+                name: courseCircuitBreaker
+                fallbackUri: forward:/fallback/course
+
+        # LESSON SERVICE
+        - id: lesson-service
+          uri: http://lesson-service:8083
+          predicates:
+            - Path=/api/v1/lessons/**, /api/v1/lessons
+          filters:
+            - StripPrefix=1
+            - name: CircuitBreaker
+              args:
+                name: lessonCircuitBreaker
+                fallbackUri: forward:/fallback/lesson
+
+        # ENROLLMENT SERVICE
+        - id: enrollment-service
+          uri: http://enrollment-service:8084
+          predicates:
+            - Path=/api/v1/enrollments,/api/v1/enrollments/**
+          filters:
+            - StripPrefix=1
+            - name: CircuitBreaker
+              args:
+                name: enrollmentCircuitBreaker
+                fallbackUri: forward:/fallback/enrollment
+
+        # ASSESSMENT SERVICE - quizzes
+        - id: assessment-service-quizzes
+          uri: http://assessment-service:8085
+          predicates:
+            - Path=/api/v1/quizzes/**, /api/v1/quizzes
+          filters:
+            - StripPrefix=1
+            - name: CircuitBreaker
+              args:
+                name: assessmentCircuitBreaker
+                fallbackUri: forward:/fallback/assessment
+
+        # ASSESSMENT SERVICE - attempts
+        - id: assessment-service-attempts
+          uri: http://assessment-service:8085
+          predicates:
+            - Path=/api/v1/attempts/**, /api/v1/attempts
+          filters:
+            - StripPrefix=1
+            - name: CircuitBreaker
+              args:
+                name: assessmentCircuitBreaker
+                fallbackUri: forward:/fallback/assessment
+
+        # PAYMENT SERVICE - payments
+        - id: payment-service-payments
+          uri: http://payment-service:8086
+          predicates:
+            - Path=/api/v1/payments,/api/v1/payments/**
+          filters:
+            - StripPrefix=1
+            - name: CircuitBreaker
+              args:
+                name: paymentCircuitBreaker
+                fallbackUri: forward:/fallback/payment
+
+        # PAYMENT SERVICE - subscriptions
+        - id: payment-service-subscriptions
+          uri: http://payment-service:8086
+          predicates:
+            - Path=/api/v1/subscriptions/**, /api/v1/subscriptions
+          filters:
+            - StripPrefix=1
+            - name: CircuitBreaker
+              args:
+                name: paymentCircuitBreaker
+                fallbackUri: forward:/fallback/payment
+
+        # PROGRESS SERVICE
+        - id: progress-service
+          uri: http://progress-service:8087
+          predicates:
+            - Path=/api/v1/progress/**, /api/v1/progress
+          filters:
+            - StripPrefix=1
+            - name: CircuitBreaker
+              args:
+                name: progressCircuitBreaker
+                fallbackUri: forward:/fallback/progress
+
+        # CERTIFICATES - public (no login needed)
+        - id: certificates-service
+          uri: http://progress-service:8087
+          predicates:
+            - Path=/api/v1/certificates/**, /api/v1/certificates
+          filters:
+            - StripPrefix=1
+            - name: CircuitBreaker
+              args:
+                name: progressCircuitBreaker
+                fallbackUri: forward:/fallback/progress
+
+        # DISCUSSION SERVICE - threads
+        - id: discussion-service-threads
+          uri: http://discussion-service:8088
+          predicates:
+            - Path=/api/v1/threads/**,/api/v1/threads
+          filters:
+            - StripPrefix=1
+            - name: CircuitBreaker
+              args:
+                name: discussionCircuitBreaker
+                fallbackUri: forward:/fallback/discussion
+
+        # DISCUSSION SERVICE - replies
+        - id: discussion-service-replies
+          uri: http://discussion-service:8088
+          predicates:
+            - Path=/api/v1/replies/**,/api/v1/replies
+          filters:
+            - StripPrefix=1
+            - name: CircuitBreaker
+              args:
+                name: discussionCircuitBreaker
+                fallbackUri: forward:/fallback/discussion
+
+        # NOTIFICATION SERVICE
+        - id: notification-service
+          uri: http://notification-service:8089
+          predicates:
+            - Path=/api/v1/notifications/**
+          filters:
+            - StripPrefix=1
+            - name: CircuitBreaker
+              args:
+                name: notificationCircuitBreaker
+                fallbackUri: forward:/fallback/notification
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://admin:edulearn123@eureka:8761/eureka/
+    fetch-registry: true
+    register-with-eureka: true
+    registry-fetch-interval-seconds: 10
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 10
+    lease-expiration-duration-in-seconds: 30
+
+edulearn:
+  jwt:
+    secret: "edulearnSuperSecretKeyThatIsAtLeast256BitsLongForHS256Algorithm"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics, gateway
+  endpoint:
+    health:
+      show-details: always
+    gateway:
+      enabled: true
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        slidingWindowSize: 10
+        permittedNumberOfCallsInHalfOpenState: 3
+        waitDurationInOpenState: 5s
+        failureRateThreshold: 50
+        eventConsumerBufferSize: 10
+  timelimiter:
+    configs:
+      default:
+        timeoutDuration: 60s
+
+logging:
+  level:
+    org.springframework.cloud.gateway: INFO
+    com.edulearn.gateway: DEBUG
+    reactor.netty: WARN
+
+springdoc:
+  swagger-ui:
+    disable-swagger-default-url: true
+    urls:
+      - name: Auth Service
+        url: /api/v1/auth/v3/api-docs
+      - name: Course Service
+        url: /api/v1/courses/v3/api-docs
+      - name: Lesson Service
+        url: /api/v1/lessons/v3/api-docs
+      - name: Enrollment Service
+        url: /api/v1/enrollments/v3/api-docs
+      - name: Assessment Service
+        url: /api/v1/quizzes/v3/api-docs
+      - name: Payment Service
+        url: /api/v1/payments/v3/api-docs
+      - name: Progress Service
+        url: /api/v1/progress/v3/api-docs
+      - name: Discussion Service
+        url: /api/v1/threads/v3/api-docs
+      - name: Notification Service
+        url: /api/v1/notifications/v3/api-docs

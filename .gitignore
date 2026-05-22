@@ -1,0 +1,41 @@
+# ── Java / Maven ─────────────────────────────────────────────
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.log
+*.tmp
+/db/
+/bin/
+
+# ── Spring Boot / IDEs (IntelliJ, Eclipse, STS) ──────────────
+.idea/
+*.iml
+*.ipr
+*.iws
+.metadata/
+.settings/
+.project
+.classpath
+.factorypath
+.springBeans
+.sts4-cache/
+.sonarlint/
+HELP.md
+
+# ── Environment / Secrets ────────────────────────────────────
+.env
+.env.*
+!.env.example
+application-secret.properties
+application-secret.yml
+
+# ── OS files ─────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Lombok ───────────────────────────────────────────────────
+.lombok.config
+lombok.config
